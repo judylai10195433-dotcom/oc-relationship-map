@@ -12,8 +12,8 @@ button,.filelabel,select{border:1px solid var(--line);background:white;color:var
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.toolbar .edit-only{display:inline-flex}.mode-pill{font-size:12px;color:var(--muted);padding:0 4px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100dvh - 70px);min-height:500px}
 #workspace{position:relative;overflow:hidden;background-color:#f7f6f2;background-image:radial-gradient(#d8d5cd 1px,transparent 1px);background-size:22px 22px;touch-action:none;cursor:grab}#workspace.panning{cursor:grabbing}
-#world{position:absolute;width:6000px;height:4000px;left:0;top:0;transform-origin:0 0}
-#edges{position:absolute;inset:0;width:6000px;height:4000px;overflow:visible;pointer-events:none}#nodes{position:absolute;inset:0}
+#world{position:absolute;width:3200px;height:2200px;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;inset:0;width:3200px;height:2200px;overflow:visible;pointer-events:auto}#nodes{position:absolute;inset:0}
 .edge{stroke:#778a91;stroke-width:2.5;fill:none;pointer-events:none}.edge-label{font-size:14px;fill:#48545a;paint-order:stroke;stroke:#f7f6f2;stroke-width:5px;stroke-linejoin:round;pointer-events:none}.edge-hit{stroke:transparent;stroke-width:18;fill:none;pointer-events:stroke;cursor:pointer}.edge-group.selected .edge{stroke:var(--accent);stroke-width:4}.edge-group{pointer-events:auto}
 .person{position:absolute;width:calc(150px * var(--ps,1));min-height:calc(190px * var(--ps,1));background:var(--paper);border:1px solid #d8d5ce;border-radius:13px;box-shadow:0 5px 16px #25252512;overflow:hidden;touch-action:none;user-select:none;cursor:grab;transform-origin:top left}.person:active{cursor:grabbing}.person.selected{outline:2px solid var(--accent);outline-offset:2px}.person.connect-first{outline:3px dashed #b17a37;outline-offset:3px}.person img{width:100%;height:calc(132px * var(--ps,1));object-fit:cover;background:#e8e6e0;display:block;pointer-events:none}.person .pname{font-size:calc(14px * var(--ps,1));font-weight:650;padding:calc(9px * var(--ps,1)) calc(10px * var(--ps,1)) calc(2px * var(--ps,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person .pdesc{font-size:calc(11px * var(--ps,1));color:var(--muted);padding:0 calc(10px * var(--ps,1)) calc(10px * var(--ps,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #panel{background:var(--paper);border-left:1px solid var(--line);padding:15px;overflow:auto}#panel h2{font-size:15px;margin:0 0 12px}.field{margin:11px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}textarea{min-height:88px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.65}#empty{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;color:#858982;width:min(340px,85%);pointer-events:none;line-height:1.8;font-size:13px}.hidden{display:none!important}.divider{height:1px;background:var(--line);margin:14px 0}.control-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.control-row label{font-size:12px;color:var(--muted)}input[type=range]{padding:0;accent-color:var(--accent)}.range-value{font-size:12px;color:var(--muted);min-width:38px;text-align:right}.detail-name{font-size:19px;font-weight:700;margin:4px 0 6px}.detail-tag{font-size:12px;color:var(--muted);margin-bottom:14px;white-space:pre-wrap}.detail-note{font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.detail-photo{width:100%;max-height:230px;object-fit:contain;background:#f1efea;border-radius:10px;margin:4px 0 12px}.zoom-tools{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;gap:6px;align-items:center;background:#fffefaed;border:1px solid var(--line);border-radius:11px;padding:6px;box-shadow:0 3px 12px #0000000d}.zoom-tools button{padding:6px 10px}.zoom-label{font-size:11px;color:var(--muted);min-width:42px;text-align:center}.canvas-tools{position:absolute;right:12px;bottom:12px;z-index:3}.status{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
@@ -28,7 +28,6 @@ body.view-mode .edit-only{display:none!important}body.view-mode #panel{backgroun
   <span class="mode-pill" id="modeLabel">編輯模式</span>
   <button id="toggleView">切換閱覽模式</button>
   <button class="primary edit-only" id="add">＋ 新增人物</button>
-  <button class="edit-only" id="connect">連線選取</button>
   <button class="edit-only" id="addlink">＋ 新增關係</button>
   <button class="edit-only" id="save">匯出專案</button>
   <label class="filelabel edit-only" for="load">匯入專案</label><input id="load" class="hidden" type="file" accept=".json,application/json">
@@ -36,14 +35,13 @@ body.view-mode .edit-only{display:none!important}body.view-mode #panel{backgroun
 </header>
 <main>
  <section id="workspace" aria-label="關係圖畫布">
-  <div id="world"><svg id="edges" viewBox="0 0 6000 4000"></svg><div id="nodes"></div></div>
+  <div id="world"><svg id="edges" viewBox="0 0 3200 2200"></svg><div id="nodes"></div></div>
   <div id="empty">這裡是你的空白畫布。<br>點「新增人物」加入第一位 OC，<br>再拖動人物安排位置。</div>
   <div class="zoom-tools"><button id="zoomOut" aria-label="縮小畫布">−</button><span class="zoom-label" id="zoomLabel">100%</span><button id="zoomIn" aria-label="放大畫布">＋</button><button id="resetView">重設視角</button></div>
-  <button class="canvas-tools edit-only" id="expandCanvas">擴大畫布</button>
  </section>
  <aside id="panel">
   <h2 id="paneltitle">編輯區</h2>
-  <div id="nothing" class="hint">選取一位人物即可編輯資料。<br><br>連線方式：按「連線選取」，再依序點選兩位人物。<br>要修改既有關係，直接點選畫布上的關係線。</div>
+  <div id="nothing" class="hint">選取一位人物即可編輯資料。<br><br>新增關係：按「新增關係」，再依序點選兩位人物。<br>修改既有關係：直接點選畫面上的關係線。</div>
   <div id="editor" class="hidden edit-only">
    <div class="field"><label>人物名稱</label><input id="name"></div>
    <div class="field"><label>簡短標籤／陣營</label><input id="tag" placeholder="例如：情報局、清水家"></div>
@@ -71,41 +69,75 @@ body.view-mode .edit-only{display:none!important}body.view-mode #panel{backgroun
 </main>
 <script>
 const $=id=>document.getElementById(id),workspace=$('workspace'),world=$('world'),nodes=$('nodes'),svg=$('edges');
-let people=[],links=[],selected=null,selectedLink=null,connectMode=false,connectFirst=null,scale=1,panX=40,panY=40,drag=null,bgPan=null,viewMode=false,canvasW=6000,canvasH=4000,globalPersonScale=1,scaleMode='all';
+let people=[],links=[],selected=null,selectedLink=null,connectMode=false,connectFirst=null,scale=1,panX=40,panY=40,drag=null,bgPan=null,viewMode=false,canvasW=3200,canvasH=2200,globalPersonScale=1,scaleMode='all';
 const uid=()=>Math.random().toString(36).slice(2,10);
 function personAt(id){return people.find(p=>p.id===id)}
 function personScale(p){return scaleMode==='all'?globalPersonScale:(p.scale||1)}
-function persist(){try{localStorage.setItem('oc-relmap-v1',JSON.stringify({people,links,globalPersonScale,scaleMode,canvasW,canvasH}));$('status').textContent='已自動暫存於目前瀏覽器。'}catch(e){$('status').textContent='暫存空間不足；請使用「匯出專案」備份。'}}
+function persist(){try{localStorage.setItem('oc-relmap-v1',JSON.stringify({people,links,globalPersonScale,scaleMode}));$('status').textContent='已自動暫存於目前瀏覽器。'}catch(e){$('status').textContent='暫存空間不足；請使用「匯出專案」備份。'}}
 function applyTransform(){world.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;$('zoomLabel').textContent=Math.round(scale*100)+'%'}
 function resizeWorld(){world.style.width=canvasW+'px';world.style.height=canvasH+'px';svg.setAttribute('width',canvasW);svg.setAttribute('height',canvasH);svg.setAttribute('viewBox',`0 0 ${canvasW} ${canvasH}`)}
 function render(){nodes.innerHTML='';people.forEach(p=>{const el=document.createElement('div');el.className='person'+(p.id===selected?' selected':'')+(p.id===connectFirst?' connect-first':'');el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.setProperty('--ps',personScale(p));el.dataset.id=p.id;const img=document.createElement('img');img.src=p.image||'';img.alt='';if(!p.image){img.style.visibility='hidden';img.style.height=`calc(132px * var(--ps,1))`}const nm=document.createElement('div');nm.className='pname';nm.textContent=p.name||'未命名人物';const tg=document.createElement('div');tg.className='pdesc';tg.textContent=p.tag||'尚未設定標籤';el.append(img,nm,tg);el.addEventListener('pointerdown',startPersonAction);nodes.append(el)});$('empty').classList.toggle('hidden',people.length>0);resizeWorld();drawLinks();applyTransform();}
-function drawLinks(){svg.innerHTML='';links.forEach(l=>{const a=personAt(l.a),b=personAt(l.b);if(!a||!b)return;const sa=personScale(a),sb=personScale(b),x1=a.x+75*sa,y1=a.y+95*sa,x2=b.x+75*sb,y2=b.y+95*sb;const ns='http://www.w3.org/2000/svg';const g=document.createElementNS(ns,'g');g.setAttribute('class','edge-group'+(l.id===selectedLink?' selected':''));const hit=document.createElementNS(ns,'line');hit.setAttribute('x1',x1);hit.setAttribute('y1',y1);hit.setAttribute('x2',x2);hit.setAttribute('y2',y2);hit.setAttribute('class','edge-hit');const line=document.createElementNS(ns,'line');line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('class','edge');const t=document.createElementNS(ns,'text');t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(y1+y2)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=l.name||'關係';g.append(hit,line,t);g.addEventListener('pointerdown',e=>{e.stopPropagation();if(connectMode)return;chooseLink(l.id)});svg.append(g)})}
+function avatarAnchor(from,to){
+ const s=personScale(from),w=150*s,h=132*s,cx=from.x+w/2,cy=from.y+h/2;
+ const tx=to.x+150*personScale(to)/2,ty=to.y+132*personScale(to)/2,dx=tx-cx,dy=ty-cy;
+ if(!dx&&!dy)return {x:cx,y:cy};
+ const k=Math.min((w/2)/(Math.abs(dx)||Infinity),(h/2)/(Math.abs(dy)||Infinity));
+ return {x:cx+dx*k,y:cy+dy*k};
+}
+function drawLinks(){
+ svg.innerHTML='';links.forEach(l=>{const a=personAt(l.a),b=personAt(l.b);if(!a||!b)return;
+ const p1=avatarAnchor(a,b),p2=avatarAnchor(b,a),x1=p1.x,y1=p1.y,x2=p2.x,y2=p2.y,ns='http://www.w3.org/2000/svg';
+ const g=document.createElementNS(ns,'g');g.setAttribute('class','edge-group'+(l.id===selectedLink?' selected':''));
+ const hit=document.createElementNS(ns,'line'),line=document.createElementNS(ns,'line');
+ for(const [el,cls] of [[hit,'edge-hit'],[line,'edge']]){el.setAttribute('x1',x1);el.setAttribute('y1',y1);el.setAttribute('x2',x2);el.setAttribute('y2',y2);el.setAttribute('class',cls);el.addEventListener('pointerdown',e=>{e.stopPropagation();chooseLink(l.id)})}
+ const t=document.createElementNS(ns,'text');t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(y1+y2)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=l.name||'關係';
+ g.append(hit,line,t);svg.append(g);
+ });
+}
 function clearPanels(){['nothing','editor','linkeditor','viewer'].forEach(id=>$(id).classList.add('hidden'))}
 function showNothing(){selected=null;selectedLink=null;clearPanels();if(viewMode){$('viewer').classList.remove('hidden');$('viewHint').classList.remove('hidden');$('viewPerson').classList.add('hidden');$('viewLink').classList.add('hidden');$('paneltitle').textContent='人物閱覽'}else{$('nothing').classList.remove('hidden');$('paneltitle').textContent='編輯區'}render()}
 function showPersonEditor(){const p=personAt(selected);if(!p)return;clearPanels();$('editor').classList.remove('hidden');$('paneltitle').textContent='人物資料';$('name').value=p.name||'';$('tag').value=p.tag||'';$('note').value=p.note||'';$('scaleMode').value=scaleMode;updateSizeControl()}
 function showLinkEditor(){const l=links.find(x=>x.id===selectedLink);if(!l)return;clearPanels();$('linkeditor').classList.remove('hidden');$('paneltitle').textContent='關係資料';$('linkname').value=l.name||'';$('linknote').value=l.note||'';const a=personAt(l.a),b=personAt(l.b);$('linkpeople').textContent=`${a?.name||'未命名人物'} ↔ ${b?.name||'未命名人物'}`}
 function showPersonViewer(){const p=personAt(selected);if(!p)return;clearPanels();$('viewer').classList.remove('hidden');$('viewHint').classList.add('hidden');$('viewPerson').classList.remove('hidden');$('viewLink').classList.add('hidden');$('paneltitle').textContent='人物資料';$('viewName').textContent=p.name||'未命名人物';$('viewTag').textContent=p.tag||'';$('viewNote').textContent=p.note||'尚未填寫備註。';if(p.image){$('viewPhoto').src=p.image;$('viewPhoto').classList.remove('hidden')}else $('viewPhoto').classList.add('hidden')}
 function showLinkViewer(){const l=links.find(x=>x.id===selectedLink);if(!l)return;const a=personAt(l.a),b=personAt(l.b);clearPanels();$('viewer').classList.remove('hidden');$('viewHint').classList.add('hidden');$('viewPerson').classList.add('hidden');$('viewLink').classList.remove('hidden');$('paneltitle').textContent='關係資料';$('viewLinkName').textContent=l.name||'關係';$('viewLinkPeople').textContent=`${a?.name||'未命名人物'} ↔ ${b?.name||'未命名人物'}`;$('viewLinkNote').textContent=l.note||'尚未填寫關係補充。'}
-function choosePerson(id){if(connectMode){if(!connectFirst){connectFirst=id;$('status').textContent='已選第一位人物，請再選第二位人物。';render();return}if(connectFirst===id){connectFirst=null;$('status').textContent='已取消第一位人物的選取。';render();return}const newLink={id:uid(),a:connectFirst,b:id,name:'關係',note:''};links.push(newLink);selectedLink=newLink.id;selected=null;connectFirst=null;persist();render();showLinkEditor();$('status').textContent='關係已建立。點選關係線可以再次編輯。';return}
- selected=id;selectedLink=null;render();if(viewMode)showPersonViewer();else showPersonEditor()}
+function choosePerson(id){
+ if(connectMode){
+  if(!connectFirst){connectFirst=id;$('status').textContent='已選第一位人物，請再點選第二位人物。';render();return}
+  if(connectFirst===id){connectFirst=null;$('status').textContent='已取消第一位人物的選取，請重新選擇。';render();return}
+  const newLink={id:uid(),a:connectFirst,b:id,name:'關係',note:''};links.push(newLink);selectedLink=newLink.id;selected=null;connectFirst=null;connectMode=false;
+  $('addlink').textContent='＋ 新增關係';$('addlink').classList.remove('active');persist();render();showLinkEditor();$('status').textContent='關係已建立；之後直接點選關係線即可編輯。';return;
+ }
+ selected=id;selectedLink=null;render();if(viewMode)showPersonViewer();else showPersonEditor();
+}
 function chooseLink(id){selectedLink=id;selected=null;render();if(viewMode)showLinkViewer();else showLinkEditor()}
-function startPersonAction(e){const id=e.currentTarget.dataset.id;if(connectMode){choosePerson(id);return}if(viewMode){selected=id;selectedLink=null;render();showPersonViewer();return}const p=personAt(id);selected=id;selectedLink=null;showPersonEditor();render();drag={id,sx:e.clientX,sy:e.clientY,ox:p.x,oy:p.y,moved:false};e.currentTarget.setPointerCapture?.(e.pointerId)}
+function startPersonAction(e){
+ const el=e.currentTarget,id=el.dataset.id;
+ if(connectMode){choosePerson(id);return}
+ if(viewMode){selected=id;selectedLink=null;render();showPersonViewer();return}
+ const p=personAt(id);selected=id;selectedLink=null;
+ nodes.querySelectorAll('.person').forEach(n=>n.classList.toggle('selected',n.dataset.id===id));
+ showPersonEditor();drag={id,sx:e.clientX,sy:e.clientY,ox:p.x,oy:p.y,moved:false};
+ try{el.setPointerCapture(e.pointerId)}catch(err){}
+}
 document.addEventListener('pointermove',e=>{if(!drag)return;const p=personAt(drag.id);if(!p)return;const dx=(e.clientX-drag.sx)/scale,dy=(e.clientY-drag.sy)/scale;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;p.x=drag.ox+dx;p.y=drag.oy+dy;const el=nodes.querySelector(`[data-id="${drag.id}"]`);if(el){el.style.left=p.x+'px';el.style.top=p.y+'px'}drawLinks()});document.addEventListener('pointerup',()=>{if(drag){if(drag.moved)persist();drag=null}});
 $('add').onclick=()=>{const p={id:uid(),name:'新人物',tag:'',note:'',image:'',x:160+people.length%5*210,y:140+Math.floor(people.length/5)*250,scale:1};people.push(p);selected=p.id;selectedLink=null;persist();render();showPersonEditor()};
-$('connect').onclick=()=>{connectMode=!connectMode;connectFirst=null;$('connect').classList.toggle('active',connectMode);$('connect').textContent=connectMode?'取消連線選取':'連線選取';$('status').textContent=connectMode?'連線選取中：請依序點選兩位人物。':'已退出連線選取。';render()};
-$('addlink').onclick=()=>{if(people.length<2){alert('請先新增至少兩位人物。');return}if(!selected){alert('請先選取第一位人物，再按「新增關係」；或使用「連線選取」。');return}const b=people.find(p=>p.id!==selected);const l={id:uid(),a:selected,b:b.id,name:'關係',note:''};links.push(l);selected=null;selectedLink=l.id;persist();render();showLinkEditor()};
+$('addlink').onclick=()=>{
+ if(connectMode){connectMode=false;connectFirst=null;$('addlink').textContent='＋ 新增關係';$('addlink').classList.remove('active');$('status').textContent='已取消新增關係。';render();return}
+ if(people.length<2){alert('請先新增至少兩位人物。');return}
+ connectMode=true;connectFirst=null;selected=null;selectedLink=null;$('addlink').textContent='取消新增關係';$('addlink').classList.add('active');
+ $('status').textContent='新增關係中：請依序點選第一位與第二位人物。';showNothing();render();
+};
 ['name','tag','note'].forEach(k=>$(k).addEventListener('input',()=>{const p=personAt(selected);if(!p)return;p[k]=$(k).value;const el=nodes.querySelector(`[data-id="${selected}"]`);if(el){el.querySelector('.pname').textContent=p.name||'未命名人物';el.querySelector('.pdesc').textContent=p.tag||'尚未設定標籤'}persist();drawLinks()}));
 $('photo').onchange=e=>{const f=e.target.files[0],p=personAt(selected);if(!f||!p)return;const r=new FileReader();r.onload=()=>{p.image=r.result;persist();render();showPersonEditor()};r.readAsDataURL(f);e.target.value=''};
 $('delete').onclick=()=>{if(!selected)return;if(!confirm('確定刪除這位人物及其相關連線？'))return;people=people.filter(p=>p.id!==selected);links=links.filter(l=>l.a!==selected&&l.b!==selected);persist();showNothing()};
 ['linkname','linknote'].forEach((k,i)=>$(k).addEventListener('input',()=>{const l=links.find(x=>x.id===selectedLink);if(!l)return;l[i?'note':'name']=$(k).value;drawLinks();persist()}));$('deletelink').onclick=()=>{if(!selectedLink)return;if(!confirm('確定刪除這條關係？'))return;links=links.filter(l=>l.id!==selectedLink);selectedLink=null;persist();showNothing()};
 function updateSizeControl(){const p=personAt(selected),v=scaleMode==='all'?globalPersonScale:(p?.scale||1);$('personSize').value=Math.round(v*100);$('sizeValue').textContent=Math.round(v*100)+'%';$('sizeLabel').textContent=scaleMode==='all'?'全體人物大小':'目前人物大小';$('personSize').disabled=scaleMode==='individual'&&!p}
 $('scaleMode').onchange=()=>{scaleMode=$('scaleMode').value;updateSizeControl();render();persist()};$('personSize').oninput=()=>{const v=Number($('personSize').value)/100;if(scaleMode==='all')globalPersonScale=v;else{const p=personAt(selected);if(!p)return;p.scale=v}$('sizeValue').textContent=Math.round(v*100)+'%';render();persist()};
-$('save').onclick=()=>{const blob=new Blob([JSON.stringify({people,links,globalPersonScale,scaleMode,canvasW,canvasH},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OC關係圖專案.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('load').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.people)||!Array.isArray(d.links))throw Error();people=d.people;links=d.links;globalPersonScale=d.globalPersonScale||1;scaleMode=d.scaleMode||'all';canvasW=d.canvasW||6000;canvasH=d.canvasH||4000;persist();showNothing()}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''};
+$('save').onclick=()=>{const blob=new Blob([JSON.stringify({people,links,globalPersonScale,scaleMode},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OC關係圖專案.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('load').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.people)||!Array.isArray(d.links))throw Error();people=d.people;links=d.links;globalPersonScale=d.globalPersonScale||1;scaleMode=d.scaleMode||'all';canvasW=3200;canvasH=2200;persist();showNothing()}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''};
 function zoomAt(factor,cx=workspace.clientWidth/2,cy=workspace.clientHeight/2){const old=scale,next=Math.max(.25,Math.min(2.5,scale*factor));const wx=(cx-panX)/old,wy=(cy-panY)/old;scale=next;panX=cx-wx*scale;panY=cy-wy*scale;applyTransform()}$('zoomIn').onclick=()=>zoomAt(1.15);$('zoomOut').onclick=()=>zoomAt(1/1.15);$('resetView').onclick=()=>{scale=1;panX=40;panY=40;applyTransform()};workspace.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(e.deltaY<0?1.08:.92,e.clientX-workspace.getBoundingClientRect().left,e.clientY-workspace.getBoundingClientRect().top)}},{passive:false});
 workspace.addEventListener('pointerdown',e=>{if(e.target.closest?.('.person')||e.target.closest?.('.edge-group'))return;bgPan={x:e.clientX-panX,y:e.clientY-panY};workspace.classList.add('panning');workspace.setPointerCapture(e.pointerId)});workspace.addEventListener('pointermove',e=>{if(bgPan){panX=e.clientX-bgPan.x;panY=e.clientY-bgPan.y;applyTransform()}});workspace.addEventListener('pointerup',()=>{bgPan=null;workspace.classList.remove('panning')});workspace.addEventListener('pointercancel',()=>{bgPan=null;workspace.classList.remove('panning')});
-$('expandCanvas').onclick=()=>{canvasW*=2;canvasH*=2;resizeWorld();drawLinks();persist();$('status').textContent=`畫布已擴大為 ${canvasW} × ${canvasH}。`};
-$('toggleView').onclick=()=>{viewMode=!viewMode;connectMode=false;connectFirst=null;selected=null;selectedLink=null;document.body.classList.toggle('view-mode',viewMode);$('modeLabel').textContent=viewMode?'閱覽模式':'編輯模式';$('toggleView').textContent=viewMode?'切換編輯模式':'切換閱覽模式';$('connect').classList.remove('active');$('connect').textContent='連線選取';showNothing()};
-const old=localStorage.getItem('oc-relmap-v1');if(old){try{const d=JSON.parse(old);people=d.people||[];links=d.links||[];globalPersonScale=d.globalPersonScale||1;scaleMode=d.scaleMode||'all';canvasW=d.canvasW||6000;canvasH=d.canvasH||4000}catch(e){}}$('scaleMode').value=scaleMode;render();showNothing();
+$('toggleView').onclick=()=>{viewMode=!viewMode;connectMode=false;connectFirst=null;selected=null;selectedLink=null;document.body.classList.toggle('view-mode',viewMode);$('modeLabel').textContent=viewMode?'閱覽模式':'編輯模式';$('toggleView').textContent=viewMode?'切換編輯模式':'切換閱覽模式';$('addlink').classList.remove('active');$('addlink').textContent='＋ 新增關係';showNothing()};
+const old=localStorage.getItem('oc-relmap-v1');if(old){try{const d=JSON.parse(old);people=d.people||[];links=d.links||[];globalPersonScale=d.globalPersonScale||1;scaleMode=d.scaleMode||'all';canvasW=3200;canvasH=2200}catch(e){}}$('scaleMode').value=scaleMode;render();showNothing();
 </script>
 </body></html>
